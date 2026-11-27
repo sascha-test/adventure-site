@@ -6,11 +6,15 @@ export async function loadSavedState(
   supabase: SupabaseClient,
   userId: string,
 ): Promise<unknown> {
-  const { data } = await supabase
+  const { data, error } = await supabase
     .from("game_progress")
     .select("state")
     .eq("user_id", userId)
     .maybeSingle();
+  if (error) {
+    console.error("Failed to load saved progress:", error.message);
+    throw new Error("Could not load your saved progress — please try again.");
+  }
   return data?.state ?? null;
 }
 
